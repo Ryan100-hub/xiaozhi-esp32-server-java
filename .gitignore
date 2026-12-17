@@ -23,6 +23,7 @@ avatar/
 
 # 忽略 IDE 相关文件
 .idea/
+.trae/
 *.iml
 *.ipr
 *.iws

@@ -193,7 +193,7 @@ clean_base() {
         "libsherpa-onnx-jni.*" "libsherpa-onnx-c-api.*" "libsherpa-onnx-cxx-api.*" \
         "sherpa-onnx-jni.*" "sherpa-onnx-c-api.*" \
         "libonnxruntime*" "onnxruntime.*" \
-        "libvosk.*" "vosk.dll"; do
+        "libvosk.*"; do
         for f in "${LIB_DIR}"/${pattern}; do
             if [ -f "$f" ] || [ -L "$f" ]; then
                 rm -f "$f"

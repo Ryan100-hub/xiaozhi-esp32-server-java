@@ -130,7 +130,7 @@ class SttCoreAndResilienceTest {
         assertThat((Integer) invoke(SenseVoiceSttService.class, "decodeConcurrency", new Class<?>[]{int.class, int.class}, 8, 4)).isEqualTo(2);
         assertThat((Integer) invoke(SenseVoiceSttService.class, "decodeConcurrency", new Class<?>[]{int.class, int.class}, 1, 4)).isEqualTo(1);
 
-        SenseVoiceSttService unloaded = new SenseVoiceSttService("/nonexistent/sense-voice", 2);
+        SenseVoiceSttService unloaded = new SenseVoiceSttService("/nonexistent/sense-voice", "lib", 2);
         assertThat(unloaded.stream(Flux.just(new byte[]{1, 2})).failureReason()).isEqualTo(SttResult.FAILURE_LOCAL_ERROR);
         assertThatThrownBy(unloaded::initialize).hasMessageContaining("model directory not found");
         assertThat(unloaded.isModelLoaded()).isFalse();

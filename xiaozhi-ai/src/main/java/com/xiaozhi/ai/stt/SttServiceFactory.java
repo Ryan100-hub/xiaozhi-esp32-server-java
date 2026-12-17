@@ -87,7 +87,9 @@ public class SttServiceFactory {
         }
         try {
             var service = new SenseVoiceSttService(
-                    runtimePathConfig.resolveSenseVoiceModelDir().toString(), senseVoiceNumThreads);
+                    runtimePathConfig.resolveSenseVoiceModelDir().toString(),
+                    runtimePathConfig.resolveNativeLibDir().toString(),
+                    senseVoiceNumThreads);
             service.initialize();
             serviceCache.put(SENSE_VOICE_PROVIDER, service);
             return service;

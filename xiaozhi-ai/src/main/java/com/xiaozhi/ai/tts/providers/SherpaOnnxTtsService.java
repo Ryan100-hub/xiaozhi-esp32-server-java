@@ -13,6 +13,7 @@ import com.xiaozhi.ai.tts.TtsService;
 import com.xiaozhi.ai.tts.XiaozhiTtsOptions;
 import com.xiaozhi.ai.utils.LocalInferenceBudget;
 import com.xiaozhi.ai.utils.LocalInferenceBudget.Kind;
+import com.xiaozhi.ai.utils.SherpaNativeLoader;
 import com.xiaozhi.common.annotation.MonitoredOperation;
 import com.xiaozhi.common.model.bo.ConfigBO;
 import com.xiaozhi.common.monitoring.CountingRejectionHandler;
@@ -76,6 +77,8 @@ public class SherpaOnnxTtsService implements TtsService {
     private final String modelType;
     // Speaker ID
     private final int speakerId;
+    // 原生库目录，onnxruntime 与 sherpa JNI 所在位置
+    private final String nativeLibDir;
 
     public SherpaOnnxTtsService(
             ConfigBO config,
@@ -83,9 +86,11 @@ public class SherpaOnnxTtsService implements TtsService {
             Double pitch,
             Double speed,
             String outputPath,
-            String ttsModelsDir) {
+            String ttsModelsDir,
+            String nativeLibDir) {
         this.options = XiaozhiTtsOptions.builder().voiceName(voiceName).pitch(pitch).speed(speed).build();
         this.outputPath = outputPath;
+        this.nativeLibDir = nativeLibDir;
 
         // 解析 voiceName，格式：modelDir:modelType:speakerId
         // 如：vits-melo-tts-zh_en:vits:0、kokoro-multi-lang:kokoro:3
@@ -330,6 +335,8 @@ public class SherpaOnnxTtsService implements TtsService {
             }
             default -> throw new IllegalStateException("不支持的 sherpa-onnx TTS 模型类型: " + modelType);
         }
+        // 必须先于 JNI 加载，否则 Windows 会绑到 System32 里旧版 onnxruntime 上直接崩 JVM
+        SherpaNativeLoader.preloadOnnxRuntime(Path.of(nativeLibDir));
         return new OfflineTts(ttsConfigBuilder.setModel(modelConfigBuilder.build()).build());
     }
 

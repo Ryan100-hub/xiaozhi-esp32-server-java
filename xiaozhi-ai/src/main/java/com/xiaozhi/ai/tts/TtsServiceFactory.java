@@ -104,7 +104,9 @@ public class TtsServiceFactory {
             case "minimax" -> new MiniMaxTtsService(config, voiceName, pitch, speed, outputPath);
             case "tencent" -> new TencentTtsService(config, voiceName, pitch, speed, outputPath);
             case "sherpa-onnx" -> new SherpaOnnxTtsService(
-                    config, voiceName, pitch, speed, outputPath, runtimePathConfig.resolveTtsModelsDir().toString());
+                    config, voiceName, pitch, speed, outputPath,
+                    runtimePathConfig.resolveTtsModelsDir().toString(),
+                    runtimePathConfig.resolveNativeLibDir().toString());
             default -> new EdgeTtsService(voiceName, pitch, speed, outputPath);
         };
     }

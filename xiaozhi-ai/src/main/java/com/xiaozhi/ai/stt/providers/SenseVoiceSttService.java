@@ -10,6 +10,7 @@ import com.xiaozhi.ai.stt.SttResult;
 import com.xiaozhi.ai.stt.SttService;
 import com.xiaozhi.ai.utils.LocalInferenceBudget;
 import com.xiaozhi.ai.utils.LocalInferenceBudget.Kind;
+import com.xiaozhi.ai.utils.SherpaNativeLoader;
 import com.xiaozhi.common.monitoring.CountingRejectionHandler;
 import com.xiaozhi.utils.AudioUtils;
 import com.xiaozhi.utils.DateUtils;
@@ -66,11 +67,13 @@ public class SenseVoiceSttService implements SttService {
             REJECTION_HANDLER);
 
     private final String modelDir;
+    private final String nativeLibDir;
     private final int numThreads;
     private volatile OfflineRecognizer recognizer;
 
-    public SenseVoiceSttService(String modelDir, int numThreads) {
+    public SenseVoiceSttService(String modelDir, String nativeLibDir, int numThreads) {
         this.modelDir = modelDir;
+        this.nativeLibDir = nativeLibDir;
         this.numThreads = Math.max(1, numThreads);
         decodeNumThreads = this.numThreads;
         LocalInferenceBudget budget = LocalInferenceBudget.shared();
@@ -124,6 +127,8 @@ public class SenseVoiceSttService implements SttService {
                 .setOfflineModelConfig(modelConfig)
                 .setDecodingMethod("greedy_search")
                 .build();
+        // 必须先于 JNI 加载，否则 Windows 会绑到 System32 里旧版 onnxruntime 上直接崩 JVM
+        SherpaNativeLoader.preloadOnnxRuntime(Path.of(nativeLibDir));
         long start = System.nanoTime();
         recognizer = new OfflineRecognizer(config);
         log.info("SenseVoice 模型加载成功，路径: {}, 线程数: {}, 解码并发: {} 路, 耗时: {}ms",

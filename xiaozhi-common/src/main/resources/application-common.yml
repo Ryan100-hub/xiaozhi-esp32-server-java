@@ -41,6 +41,7 @@ spring:
       host: localhost
       port: 6379
       database: 0
+      password: 123qwer
       # Redis 开启 requirepass 后用环境变量 SPRING_DATA_REDIS_PASSWORD 提供口令。
       # 此处不能写 password: 空值——Redisson 会把空串当口令发出 AUTH ""，无口令的 Redis 直接报错拒连。
       # 命令超时，避免一次卡住的 Redis 调用拖垮整条请求链路。

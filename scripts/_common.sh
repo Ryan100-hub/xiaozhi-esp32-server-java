@@ -97,7 +97,8 @@ detect_platform() {
             SHERPA_JNI_LIB="sherpa-onnx-jni.${LIB_EXT}"
             SHERPA_CAPI_LIB="sherpa-onnx-c-api.${LIB_EXT}"
             ONNXRT_LIB="onnxruntime.${LIB_EXT}"
-            VOSK_LIB="vosk.${LIB_EXT}"
+            # Maven 仓库的 JAR 内文件名为 libvosk.dll，且 LibVosk 通过 JNA 以 "libvosk" 名字加载
+            VOSK_LIB="libvosk.${LIB_EXT}"
             ;;
     esac
 }
